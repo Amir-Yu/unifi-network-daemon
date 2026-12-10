@@ -1,0 +1,6 @@
+/* Blocked */
+.by::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: .45rem; background: var(--link); }
+.by-manual::before { background: var(--text-2); }
+.by-external::before { background: var(--warn); }
+.ttl-form input { width: 4.5rem; }
+.blocked-list td:first-child { font: inherit; color: var(--text); font-weight: 500; }

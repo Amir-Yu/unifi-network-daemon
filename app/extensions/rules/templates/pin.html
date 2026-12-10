@@ -1,0 +1,4 @@
+{# The pin star for rule `r`; dashboard.js reloads the page after /ui/pins. #}
+<button type="button" class="pin-btn" aria-pressed="{{ 'true' if r.pinned else 'false' }}"
+  title="{{ 'Unpin from' if r.pinned else 'Pin to' }} the tab bar"
+  hx-post="/ui/pins" hx-vals='{{ {"ref": "rules/" ~ r.name}|tojson }}' hx-swap="none">{{ '★' if r.pinned else '☆' }}</button>

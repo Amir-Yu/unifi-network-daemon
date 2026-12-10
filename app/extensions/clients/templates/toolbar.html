@@ -1,0 +1,31 @@
+{# Search, group-by and column picker; each saves to the clients view. #}
+{% set group_modes = [("none", "No grouping"), ("network", "Network"), ("status", "Status"), ("group_rules", "Group rules")] %}
+<div class="toolbar">
+  <input type="search" id="clients-filter" name="filter" value="{{ view.filter }}"
+         placeholder="Search name, IP, MAC, vendor" aria-label="Search clients" autocomplete="off"
+         hx-put="/ui/view/clients" hx-trigger="keyup changed delay:300ms, search" hx-swap="none">
+  <label>Group by
+    <select name="group_by" hx-put="/ui/view/clients" hx-trigger="change" hx-swap="none">
+      {% for value, label in group_modes %}
+        <option value="{{ value }}"{{ ' selected' if view.group_by == value }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% set shown_keys = columns|map(attribute="key")|list %}
+  <details class="col-picker" id="clients-columns" data-view="clients">
+    <summary>Columns</summary>
+    <div class="menu">
+    {% for col in available %}
+      <label><input type="checkbox" name="col" value="{{ col.key }}"{{ ' checked' if col.key in shown_keys }}> {{ col.label }}</label>
+    {% endfor %}
+    </div>
+  </details>
+  {% if remote_as_of %}
+    {# Only blocked devices come back from UniFi's list, so say so. #}
+    <label class="toggle"><input type="checkbox" data-view="clients"
+           data-patch='{{ {"show_offline": not view.show_offline}|tojson }}'{{ ' checked' if view.show_offline }}>
+      Show blocked offline devices</label>
+    {% if view.show_offline %}<span class="muted">as of {{ remote_as_of.strftime('%H:%M') }}</span>{% endif %}
+  {% endif %}
+  <span class="muted">{{ shown }} of {{ total }} clients</span>
+</div>

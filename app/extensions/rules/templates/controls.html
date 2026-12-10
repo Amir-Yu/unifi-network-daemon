@@ -1,0 +1,5 @@
+{# The on/off switch for rule `r`. #}
+<input type="checkbox" class="rule-switch" aria-label="Enabled: {{ r.name }}" {{ 'checked' if r.enabled else '' }}
+  hx-post="/x/rules/cmd/toggle"
+  hx-vals='{{ {"name": r.name, "enabled": not r.enabled}|tojson }}'
+  hx-swap="none">

@@ -1,0 +1,25 @@
+{# Lookup-first device table. Context from ClientsExtension.tab_context. #}
+{% from "macros/table.html" import sort_header, group_header, empty_state, stale_banner %}
+<div class="ext-tab clients" id="ext-clients">
+  {{ stale_banner(status) }}
+  {% include "clients/toolbar.html" %}
+  {% include "clients/groups_panel.html" %}
+  {% if shown == 0 %}
+    {{ empty_state('No clients match "' ~ view.filter ~ '"' if view.filter else 'No clients online') }}
+  {% else %}
+    <div class="table-scroll">
+    <table class="clients">
+      <thead><tr>
+        {% for col in columns %}{{ sort_header("clients", col, view) }}{% endfor %}
+        <th class="actions"><span class="sr-only">Actions</span></th>
+      </tr></thead>
+      {% for g in groups %}
+        <tbody>
+          {% if grouped %}{{ group_header("clients", g, collapsed) }}{% endif %}
+          {% for r in g.rows %}{% include "clients/row.html" %}{% endfor %}
+        </tbody>
+      {% endfor %}
+    </table>
+    </div>
+  {% endif %}
+</div>

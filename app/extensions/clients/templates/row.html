@@ -1,0 +1,11 @@
+{# One client row; `r` from ClientsExtension._row, `columns` the visible ones. #}
+{% set c = r.c %}
+<tr data-mac="{{ r.mac }}"{% if c.offline %} class="offline blocked" title="Offline, blocked in UniFi"{% elif c.blocked %} class="blocked"{% endif %}>
+  {% for col in columns %}<td class="col-{{ col.key }}">{% include col.template %}</td>{% endfor %}
+  <td class="actions">
+    {% for a in r.actions %}
+      <button type="button" class="act-{{ a.command }}" hx-post="/x/{{ a.ext }}/cmd/{{ a.command }}" hx-swap="none"
+              hx-vals='{{ {"mac": r.mac}|tojson }}'{% if a.confirm %} hx-confirm="{{ a.confirm }}"{% endif %}>{{ a.label }}</button>
+    {% endfor %}
+  </td>
+</tr>

@@ -1,0 +1,2 @@
+{% set expires = host.registry.get('blocked').expires(host.state, c.mac or '') %}
+{% if expires %}{{ expires.strftime('%Y-%m-%d') }}{% elif host.state.is_blocked(c.mac or '') %}<span class="muted">never</span>{% endif %}

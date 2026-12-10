@@ -1,0 +1,29 @@
+{# The one renderer for extension settings. Each field is its own form that
+   PUTs {key, value} to /x/<ext>/settings; `values` maps key -> current value. #}
+{% macro render_fields(ext, values) %}
+{% for f in ext.settings %}
+  {% set v = values.get(f.key) %}
+  <form class="field" hx-put="/x/{{ ext.id }}/settings" hx-swap="none">
+    <input type="hidden" name="key" value="{{ f.key }}">
+    <label>{{ f.label }}
+    {% if f.type == "mac_list" %}
+      <textarea name="value" rows="{{ [3, (v or [])|length + 1]|max }}" placeholder="one MAC per line">{{ (v or [])|join("\n") }}</textarea>
+    {% elif f.type == "number" %}
+      <input type="number" name="value" value="{{ v if v is not none else '' }}"{% if f.min is not none %} min="{{ f.min }}"{% endif %} step="any">
+    {% elif f.type == "bool" %}
+      <input type="hidden" name="value" value="{{ 'true' if v else 'false' }}">
+      <input type="checkbox"{{ ' checked' if v }}
+             onchange="this.form.elements.value.value = this.checked; htmx.trigger(this.form, 'submit')">
+    {% elif f.type == "choice" %}
+      <select name="value">
+        {% for val, text in f.choices %}<option value="{{ val }}"{{ ' selected' if (v if v is not none else f.default) == val }}>{{ text }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input type="text" name="value" value="{{ v if v is not none else '' }}">
+    {% endif %}
+    </label>
+    {% if f.type != "bool" %}<button type="submit">Save</button>{% endif %}
+    {% if f.help %}<p class="muted">{{ f.help }}</p>{% endif %}
+  </form>
+{% endfor %}
+{% endmacro %}

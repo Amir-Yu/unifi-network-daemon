@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniFi Rule Engine</title>
+  {% for f in ("tokens", "base", "shell", "tables", "controls", "activity") %}<link rel="stylesheet" href="/static/css/{{ f }}.css?v={{ asset_v }}">
+  {% endfor %}
+  {% for href in ext_css() %}<link rel="stylesheet" href="{{ href }}?v={{ asset_v }}">
+  {% endfor %}
+  <script src="/static/htmx.min.js?v={{ asset_v }}"></script>  {# vendored htmx 1.9.12 #}
+  <script src="/static/dashboard.js?v={{ asset_v }}" defer></script>
+</head>
+<body data-active-tab="{{ active_tab | default('') }}">
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,53 @@
+<div class="ext-tab" id="ext-blocked">
+  {% from "macros/fields.html" import render_fields %}
+  {% from "macros/log.html" import log_table %}
+  {% from "macros/table.html" import sort_header %}
+  <h3>Expiry</h3>
+  {{ render_fields(ext, values) }}
+  <p class="muted">
+    {% if ttl %}After {{ ttl }} days the block is lifted (<code>unblock-sta</code>), the client is forgotten on the router
+    (<code>forget-sta</code>, unless it is online) and dropped from this list, at most 10 per check.
+    If the device comes back, its rule blocks it again.{% else %}Expiry is off: blocks are kept forever.{% endif %}
+    Hardware MACs never expire. 0 = off.
+  </p>
+
+  <h3>Blocked in UniFi <span class="muted">{{ blocked|length }} blocked{% if as_of %} · as of {{ as_of.strftime('%H:%M') }}{% endif %}</span></h3>
+  {% if not as_of %}
+    <p class="muted">UniFi's blocked list is not loaded yet: showing this daemon's blocks only.</p>
+  {% endif %}
+  {% if blocked %}
+    <div class="table-scroll">
+    <table class="log blocked-list">
+      <thead><tr>
+        {% for col in columns %}{{ sort_header("blocked", col, view) }}{% endfor %}
+        <th class="actions"><span class="sr-only">Actions</span></th>
+      </tr></thead>
+      <tbody>
+        {% for b in blocked %}
+          <tr data-mac="{{ b.mac }}">
+            <td>{{ b.name }}</td>
+            <td class="mac">{{ b.mac }}</td>
+            <td>{{ 'randomized' if b.randomized else 'hardware' }}</td>
+            <td><span class="by{{ ' by-manual' if b.by_label == 'Manual' else ' by-external' if b.by_label == 'UniFi / external' else '' }}">{{ b.by_label }}</span></td>
+            <td>{{ b.since.strftime('%Y-%m-%d %H:%M') if b.since else '' }}</td>
+            <td>{{ b.expires.strftime('%Y-%m-%d') if b.expires else 'never' }}</td>
+            <td><button hx-post="/x/blocked/cmd/unblock" hx-vals='{{ {"mac": b.mac}|tojson }}'
+                        hx-swap="none">Unblock</button></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">Nothing blocked.</p>
+  {% endif %}
+
+  {% include "blocked/released.html" %}
+
+  <h3>Log</h3>
+  {% if log %}
+    {{ log_table(log) }}
+  {% else %}
+    <p class="muted">No log entries yet.</p>
+  {% endif %}
+</div>

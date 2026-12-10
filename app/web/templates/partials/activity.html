@@ -1,0 +1,39 @@
+{# Global Activity tab: the merged log, newest first. Filters save to the
+   activity view; dashboard.js reloads the panel after the PUT. #}
+{% from "macros/table.html" import empty_state %}
+<div class="ext-tab activity" id="ext-activity">
+  <div class="toolbar">
+    <label>Extension
+      <select name="ext" hx-put="/ui/view/activity" hx-trigger="change" hx-swap="none">
+        <option value=""{{ ' selected' if not view.ext }}>All</option>
+        {% for e in extensions %}
+          <option value="{{ e.id }}"{{ ' selected' if view.ext == e.id }}>{{ e.name }}</option>
+        {% endfor %}
+        <option value="manual"{{ ' selected' if view.ext == 'manual' }}>Manual</option>
+      </select>
+    </label>
+    <input type="search" id="activity-device" name="device" value="{{ view.device }}"
+           placeholder="Device name or MAC" aria-label="Filter by device" autocomplete="off"
+           hx-put="/ui/view/activity" hx-trigger="keyup changed delay:300ms, search" hx-swap="none">
+    <span class="muted">{{ entries|length }} shown</span>
+  </div>
+  {% if not entries %}
+    {{ empty_state('No activity matches these filters' if view.ext or view.device else 'No activity yet') }}
+  {% else %}
+    <div class="table-scroll">
+    <table class="log activity">
+      <thead><tr><th>Time</th><th>Event</th><th>Device</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for e in entries %}
+        <tr>
+          <td>{{ e.ts or '' }}</td>
+          <td title="{{ e.verb }}">{{ verb_label(e.verb, e.ext_label) }}</td>
+          <td>{% if e.mac %}{% if e.device %}{{ e.device }}<br>{% endif %}<span class="mac">{{ e.mac }}</span>{% else %}—{% endif %}</td>
+          <td>{{ e.message or '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}
+</div>

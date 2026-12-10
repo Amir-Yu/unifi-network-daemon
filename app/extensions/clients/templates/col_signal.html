@@ -1,0 +1,2 @@
+{% set word = r.signal.split(' ')[0] %}{% set bars = {'Strong': 4, 'Good': 3, 'Fair': 2, 'Weak': 1}.get(word) %}
+{% if bars %}<span class="sig sig-{{ bars }}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{% endif %}<span class="sig-text" title="{{ r.signal }}">{{ word }}</span>

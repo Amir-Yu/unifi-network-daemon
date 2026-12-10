@@ -1,0 +1,3 @@
+/* iPhone Guard: watched-device presence */
+td.online { color: var(--ok); }
+td.offline { color: var(--muted); }

@@ -1,0 +1,21 @@
+{# Sidebar: one entry per enabled extension that has a tab (registry order),
+   then pinned items (<label> ★), then the global Activity and Settings.
+   data-tab = extension id, or the pin's id. #}
+<button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" onclick="navToggle()">☰</button>
+<div class="nav-scrim" onclick="navToggle(false)"></div>
+<aside class="side">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>UniFi Rule Engine</div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <span class="nav-label">Extensions</span>
+    {% for e in tabs %}
+      <a class="tab{{ ' active' if loop.first else '' }}" href="#{{ e.id }}" data-tab="{{ e.id }}">{{ e.name }}</a>
+    {% endfor %}
+    {% if pins %}<span class="nav-label">Pinned</span>{% endif %}
+    {% for p in pins %}
+      <a class="tab pin" href="#{{ p.id }}" data-tab="{{ p.id }}">{{ p.label }} ★</a>
+    {% endfor %}
+    <span class="nav-gap"></span>
+    <a class="tab" href="#activity" data-tab="activity">Activity</a>
+    <a class="tab" href="#settings" data-tab="settings">Settings</a>
+  </nav>
+</aside>

@@ -1,0 +1,54 @@
+{# Sortable, prefix-grouped rules table; ?rule=<name> shows one rule's detail. #}
+{% from "macros/table.html" import sort_header, group_header, empty_state %}
+<div class="ext-tab rules" id="ext-rules">
+{% if detail_only %}
+  {% if rule %}
+    {% set r = rule %}
+    <div class="rule-head">
+      {% include "rules/controls.html" %}
+      <strong>{{ r.name }}</strong>
+      {% include "rules/pin.html" %}
+    </div>
+    {% include "rules/detail.html" %}
+  {% else %}
+    {{ empty_state("Rule not found") }}
+  {% endif %}
+{% elif not rules %}
+  {{ empty_state("No rules in rules.yml.") }}
+{% else %}
+  <div class="toolbar">
+    <button type="button" data-view="rules"
+            data-patch='{{ {"group_by": "none" if grouped else "prefix"}|tojson }}'>{{ 'Ungroup' if grouped else 'Group by prefix' }}</button>
+  </div>
+  <div class="table-scroll">
+  <table class="rules">
+    <thead><tr>
+      {% for col in columns %}{{ sort_header("rules", col, view) }}{% endfor %}
+      <th class="actions"><span class="sr-only">Pin</span></th>
+    </tr></thead>
+    {% for g in groups %}
+      <tbody>
+        {% if grouped %}{{ group_header("rules", g, collapsed) }}{% endif %}
+        {% if not (grouped and g.name in collapsed) %}
+          {% for r in g.rows %}
+            <tr class="rule-row" data-rule="{{ r.name }}">
+              <td><button type="button" class="expander" aria-expanded="false"
+                          aria-controls="detail-{{ r.id }}" data-toggle-row="detail-{{ r.id }}">{{ r.name }}</button></td>
+              <td>{% for k, v in r.matches %}{% if k == 'mac' %}{{ v }}{% else %}{{ k }} = {{ v }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}<span class="muted">any</span>{% endfor %}</td>
+              <td>{{ r.schedule }}</td>
+              <td>{{ r.action }}</td>
+              <td>{% include "rules/controls.html" %}</td>
+              <td>{{ r.last_fired or 'Never' }}</td>
+              <td class="actions">{% include "rules/pin.html" %}</td>
+            </tr>
+            <tr class="rule-detail" id="detail-{{ r.id }}" hidden>
+              <td colspan="100">{% include "rules/detail.html" %}</td>
+            </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    {% endfor %}
+  </table>
+  </div>
+{% endif %}
+</div>

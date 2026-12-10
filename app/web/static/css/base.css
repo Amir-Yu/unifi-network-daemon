@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--sans); }
+a { color: var(--link); }
+:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+code, .mac, .ip, td.mac { font-family: var(--mono); font-size: 12.5px; }
+.mac { color: var(--text-2); }
+.muted { color: var(--muted); font-size: 12.5px; margin-left: .5rem; }
+p.muted { margin-left: 0; max-width: 75ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Section headings: an equipment-panel label with a rule after it */
+.ext-tab h3, .settings h3, .rule-detail h3 {
+  display: flex; align-items: baseline; gap: .6rem; margin: 1.8rem 0 .6rem;
+  font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.ext-tab h3::after, .settings h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.ext-tab h3 .muted { text-transform: none; letter-spacing: 0; font-family: var(--sans); margin: 0; }
+.ext-tab > h3:first-child, .settings h3:first-child { margin-top: 0; }

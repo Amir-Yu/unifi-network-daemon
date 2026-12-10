@@ -1,0 +1,1 @@
+{% if c.service %}{{ c.service.name }}{% if c.service.confidence == "guess" and c.service.name != "n/a" %} <span class="chip">guess</span>{% endif %}{% endif %}

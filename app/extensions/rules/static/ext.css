@@ -1,0 +1,10 @@
+/* Rules */
+button.expander { height: auto; border: 0; padding: 0; text-align: left; font-weight: 500; }
+button.expander:hover { background: none; text-decoration: underline; }
+button.expander::before { content: "▸"; display: inline-block; width: 1rem; color: var(--muted); }
+button.expander[aria-expanded="true"]::before { content: "▾"; }
+tr.rule-detail > td { background: var(--sunk); padding: .8rem 1.2rem; }
+button.pin-btn { height: auto; border: 0; color: var(--muted); font-size: 15px; padding: 0 .3rem; }
+button.pin-btn[aria-pressed="true"] { color: var(--warn); }
+button.pin-btn:hover { background: none; color: var(--warn); }
+.rule-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }

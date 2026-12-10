@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  unifi-watchdog:
+    build:
+      context: .
+      platforms:
+        - linux/arm64
+    platform: linux/arm64
+    container_name: unifi_watchdog
+    restart: unless-stopped
+    # The image runs as uid 10001; the bind-mounted ./data must be writable by it
+    # (chown 10001 data). Set APP_UID=0 to keep running as root.
+    user: "${APP_UID:-10001}:${APP_GID:-10001}"
+    env_file:
+      - .env
+    ports:
+      - "${BIND_ADDR:-0.0.0.0}:8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./rules.yml:/app/rules.yml:ro
+    environment:
+      - STATE_PATH=/app/data/state.json
+      - RULES_PATH=/app/rules.yml
+    # healthcheck is baked into the image (see Dockerfile HEALTHCHECK)

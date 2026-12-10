@@ -1,0 +1,172 @@
+# Built-in service signatures. Owner additions go in data/signatures.yml
+# (merged by name). Fields besides name are optional; title/cert/hostname are
+# case-insensitive regexes. favicon hash = first 16 hex chars of sha256(favicon).
+# No favicon hashes ship: add them only from a real instance.
+
+- name: 'Jellyfin'  # media server
+  ports: [[8096, http], [8920, https]]
+  endpoint: {path: '/System/Info/Public', contains: 'ProductName'}
+  title: 'jellyfin'
+- name: 'Plex'  # media server
+  ports: [[32400, http]]
+  endpoint: {path: '/identity', contains: 'MediaContainer'}
+  title: 'plex'
+- name: 'Emby'  # media server
+  ports: [[8096, http]]
+  title: 'emby'
+- name: 'Sonarr'  # TV manager
+  ports: [[8989, http]]
+  title: 'sonarr'
+  hostname: 'sonarr'
+- name: 'Radarr'  # movie manager
+  ports: [[7878, http]]
+  title: 'radarr'
+  hostname: 'radarr'
+- name: 'Lidarr'  # music manager
+  ports: [[8686, http]]
+  title: 'lidarr'
+  hostname: 'lidarr'
+- name: 'Bazarr'  # subtitle manager
+  ports: [[6767, http]]
+  title: 'bazarr'
+  hostname: 'bazarr'
+- name: 'Prowlarr'  # indexer manager
+  ports: [[9696, http]]
+  title: 'prowlarr'
+  hostname: 'prowlarr'
+- name: 'Jackett'  # indexer proxy
+  ports: [[9117, http]]
+  title: 'jackett'
+  hostname: 'jackett'
+- name: 'Overseerr'  # media requests
+  ports: [[5055, http]]
+  title: 'overseerr'
+  hostname: 'overseerr'
+- name: 'Tautulli'  # Plex stats
+  ports: [[8181, http]]
+  title: 'tautulli'
+  hostname: 'tautulli'
+- name: 'Portainer'  # Docker UI
+  ports: [[9000, http], [9443, https]]
+  endpoint: {path: '/api/system/status', contains: 'Version'}
+  title: 'portainer'
+  hostname: 'portainer'
+- name: 'Grafana'  # dashboards
+  ports: [[3000, http]]
+  endpoint: {path: '/api/health', contains: 'database'}
+  title: 'grafana'
+  hostname: 'grafana'
+- name: 'Prometheus'  # metrics
+  ports: [[9090, http]]
+  title: 'prometheus'
+  hostname: 'prometheus'
+- name: 'InfluxDB'  # time series db
+  ports: [[8086, http]]
+  title: 'influx'
+  hostname: 'influx'
+- name: 'Uptime Kuma'  # uptime monitor
+  ports: [[3001, http]]
+  title: 'uptime kuma'
+  hostname: 'kuma'
+- name: 'Home Assistant'  # home automation
+  ports: [[8123, http]]
+  endpoint: {path: '/api/', contains: 'API running'}
+  title: 'home assistant'
+  hostname: 'homeassistant|hass'
+- name: 'Node-RED'  # flow automation
+  ports: [[1880, http]]
+  title: 'node-red'
+  hostname: 'nodered|node-red'
+- name: 'n8n'  # workflow automation
+  ports: [[5678, http]]
+  title: 'n8n'
+  hostname: 'n8n'
+- name: 'Nginx Proxy Manager'  # reverse proxy admin
+  ports: [[81, http]]
+  title: 'nginx proxy manager'
+  hostname: 'npm|nginx'
+- name: 'Pi-hole'  # DNS blocker
+  ports: [[80, http]]
+  endpoint: {path: '/admin/api.php', contains: 'domains_being_blocked'}
+  title: 'pi-hole'
+  hostname: 'pihole|pi-hole'
+- name: 'AdGuard Home'  # DNS blocker
+  ports: [[3000, http]]
+  title: 'adguard'
+  hostname: 'adguard'
+- name: 'Syncthing'  # file sync
+  ports: [[8384, http]]
+  title: 'syncthing'
+  hostname: 'syncthing'
+- name: 'Nextcloud'  # cloud storage
+  ports: [[443, https]]
+  endpoint: {path: '/status.php', contains: 'nextcloud'}
+  title: 'nextcloud'
+  hostname: 'nextcloud'
+- name: 'Gitea'  # git hosting
+  ports: [[3000, http]]
+  title: 'gitea'
+  hostname: 'gitea'
+- name: 'Proxmox'  # hypervisor
+  ports: [[8006, https]]
+  title: 'proxmox'
+  hostname: 'proxmox|pve'
+- name: 'Synology DSM'  # NAS
+  ports: [[5000, http], [5001, https]]
+  title: 'synology'
+  hostname: 'synology|diskstation|dsm'
+- name: 'Transmission'  # torrent client
+  ports: [[9091, http]]
+  title: 'transmission'
+  hostname: 'transmission'
+- name: 'Deluge'  # torrent client
+  ports: [[8112, http]]
+  title: 'deluge'
+  hostname: 'deluge'
+- name: 'qBittorrent'  # torrent client
+  ports: [[8080, http]]
+  title: 'qbittorrent'
+  hostname: 'qbittorrent|qbit'
+- name: 'Audiobookshelf'  # audiobooks
+  ports: [[13378, http]]
+  title: 'audiobookshelf'
+  hostname: 'audiobookshelf'
+- name: 'Navidrome'  # music server
+  ports: [[4533, http]]
+  title: 'navidrome'
+  hostname: 'navidrome'
+- name: 'Immich'  # photo library
+  ports: [[2283, http]]
+  title: 'immich'
+  hostname: 'immich'
+- name: 'Netdata'  # system monitor
+  ports: [[19999, http]]
+  title: 'netdata'
+  hostname: 'netdata'
+- name: 'Cockpit'  # server admin
+  ports: [[9090, https]]
+  title: 'cockpit|login'
+- name: 'Heimdall'  # app dashboard
+  ports: [[80, http]]
+  title: 'heimdall'
+  hostname: 'heimdall'
+- name: 'Homepage'  # app dashboard
+  ports: [[3000, http]]
+  title: 'homepage'
+  hostname: 'homepage'
+- name: 'Vaultwarden'  # password manager
+  ports: [[80, http]]
+  title: 'vaultwarden|bitwarden'
+  hostname: 'vaultwarden|bitwarden'
+- name: 'Paperless-ngx'  # documents
+  ports: [[8000, http]]
+  title: 'paperless'
+  hostname: 'paperless'
+- name: 'Mealie'  # recipes
+  ports: [[9925, http]]
+  title: 'mealie'
+  hostname: 'mealie'
+- name: 'Frigate'  # NVR
+  ports: [[5000, http]]
+  title: 'frigate'
+  hostname: 'frigate'

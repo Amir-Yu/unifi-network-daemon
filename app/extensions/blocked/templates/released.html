@@ -1,0 +1,25 @@
+{# Devices unblocked by hand: automations leave them alone. #}
+  {% if released %}
+    <h3>Released manually <span class="muted">{{ released|length }}</span></h3>
+    <p class="muted">Unblocked by hand, here or in UniFi: no automation blocks them
+      again. Re-block blocks one now; Clear lets automations manage it again.</p>
+    <div class="table-scroll">
+    <table class="log">
+      <thead><tr><th>Device</th><th>MAC</th><th>Blocked By</th><th>Since</th><th></th></tr></thead>
+      <tbody>
+        {% for b in released %}
+          <tr>
+            <td>{{ b.name if b.name != b.mac else '' }}</td>
+            <td class="mac">{{ b.mac }}</td>
+            <td>{{ b.by_label }}</td>
+            <td>{{ b.since.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td><button hx-post="/x/blocked/cmd/block" hx-vals='{{ {"mac": b.mac}|tojson }}'
+                        hx-swap="none" class="act-block">Re-block</button>
+                <button hx-post="/x/blocked/cmd/clear_released" hx-vals='{{ {"mac": b.mac}|tojson }}'
+                        hx-swap="none" title="Let automations manage it again">Clear</button></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}

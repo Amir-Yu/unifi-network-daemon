@@ -1,0 +1,50 @@
+{# Shared table pieces for the extension tabs (Clients, Blocked, Rules, Activity).
+   View changes go to PUT /ui/view/<view>; dashboard.js reloads the panel after
+   any successful non-GET request, so these only send and never swap. #}
+
+{# A column header. Sortable columns toggle asc/desc on the saved view. #}
+{% macro sort_header(view, col, state) %}
+{% if col.sort_key %}
+  {% set active = state.sort == col.key %}
+  {% set next = 'desc' if active and state.dir == 'asc' else 'asc' %}
+  <th class="col-{{ col.key }}{{ ' sorted' if active }}"{% if active %} aria-sort="{{ 'ascending' if state.dir == 'asc' else 'descending' }}"{% endif %}>
+    <button type="button" class="sort" hx-put="/ui/view/{{ view }}" hx-swap="none"
+            hx-vals='{{ {"sort": col.key, "dir": next}|tojson }}'>{{ col.label }}<span class="arrow">{{ ('▲' if state.dir == 'asc' else '▼') if active }}</span></button>
+  </th>
+{% else %}
+  <th class="col-{{ col.key }}">{{ col.label }}</th>
+{% endif %}
+{% endmacro %}
+
+{# A group's header row: name, count, and a toggle that saves the new
+   `collapsed` list (as JSON, see dashboard.js [data-patch]). #}
+{% macro group_header(view, group, collapsed) %}
+{% set shut = group.name in collapsed %}
+{% set next = collapsed|reject('equalto', group.name)|list if shut else collapsed + [group.name] %}
+<tr class="group-head" data-group="{{ group.name }}">
+  <th colspan="100">
+    <button type="button" class="group-toggle" aria-expanded="{{ 'false' if shut else 'true' }}"
+            data-view="{{ view }}" data-patch='{{ {"collapsed": next}|tojson }}'>
+      <span class="caret">{{ '▸' if shut else '▾' }}</span> {{ group.name }} <span class="count">{{ group.count }}</span>
+    </button>
+  </th>
+</tr>
+{% endmacro %}
+
+{% macro empty_state(text) %}
+<p class="empty-state">{{ text }}</p>
+{% endmacro %}
+
+{# Shown while the controller has not answered (yet, or for a while). #}
+{% macro stale_banner(status) %}
+{% if status.fetched_at is none %}
+  <div class="banner stale" role="status">Waiting for first data from the controller</div>
+{% elif status.failures > 0 %}
+  <div class="banner stale" role="status">Data from {{ duration(status.age_s or 0) }} ago, controller not responding</div>
+{% endif %}
+{% endmacro %}
+
+{# Click-to-copy; dashboard.js copyText uses navigator.clipboard.writeText. #}
+{% macro copy_button(text) %}
+<button type="button" class="copy" title="Copy" aria-label="Copy {{ text }}" data-copy="{{ text }}" onclick="copyText(this)">⧉</button>
+{% endmacro %}

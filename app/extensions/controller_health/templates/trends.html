@@ -1,0 +1,17 @@
+{% from "macros/table.html" import empty_state %}
+<h3>Trends</h3>
+{% set drawn = sparks|selectattr(1)|list %}
+{% if drawn %}
+  <div class="sparks">
+    {% for label, points in drawn %}
+      <figure class="spark">
+        <figcaption>{{ label }}</figcaption>
+        <svg viewBox="-1 -1 162 34" preserveAspectRatio="none" role="img" aria-label="{{ label }}">
+          <polyline fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" points="{{ points }}"/>
+        </svg>
+      </figure>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ empty_state("Not enough history yet to draw trends.") }}
+{% endif %}

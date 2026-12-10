@@ -1,0 +1,12 @@
+<span class="name-view"><span class="name{{ '' if r.named else ' unnamed' }}"{% if not r.named %} title="No UniFi name"{% endif %}>{{ r.name }}</span>
+{%- if r.can_rename %} <button type="button" class="rename" title="Rename in UniFi" onclick="renameOpen(this)">✎</button>{% endif %}</span>
+{%- if r.can_rename %}
+<form class="rename-form" hidden hx-post="/x/clients/cmd/rename" hx-swap="none" hx-target="find .rename-error" hx-headers='{"X-Inline-Error": "1"}' hx-indicator="find .saving">
+  <input type="hidden" name="mac" value="{{ r.mac }}">
+  <input type="text" name="name" value="{{ c.name or '' }}" maxlength="64" placeholder="{{ r.name }}" aria-label="Name in UniFi">
+  <button type="submit">Save</button>
+  <button type="button" onclick="renameClose(this)">Cancel</button>
+  <span class="saving htmx-indicator">saving…</span>
+  <div class="rename-error" role="alert"></div>
+</form>
+{% endif %}

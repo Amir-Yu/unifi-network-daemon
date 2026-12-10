@@ -1,0 +1,16 @@
+{% from "macros/table.html" import empty_state %}
+<h3>Subsystems</h3>
+{% if subsystems %}
+  <div class="table-scroll">
+  <table class="log subsystems">
+    <thead><tr><th>Subsystem</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for s in subsystems %}
+        <tr><td>{{ s.subsystem }}</td><td class="status-{{ s.status }}">{{ s.status }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  {{ empty_state("No subsystem status yet.") }}
+{% endif %}

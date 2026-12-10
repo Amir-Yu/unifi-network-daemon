@@ -1,0 +1,9 @@
+{% from "macros/table.html" import copy_button %}
+{% set svcs = c.services or [] %}
+{% if c.ip %}
+  {%- if svcs %}<a class="ip-link" href="{{ svcs[0].url }}" target="_blank" rel="noopener noreferrer">{{ c.ip }}</a>
+  {%- else %}<span class="ip">{{ c.ip }}</span>{% endif %}
+  {{- copy_button(c.ip) }}
+{% elif c.offline and c.last_ip %}
+  <span class="ip muted" title="Last known address">{{ c.last_ip }}</span>
+{% endif %}

@@ -1,0 +1,2 @@
+{% set since = host.state.blocked_since(c.mac or '') %}
+{% if since %}<span class="blocked" title="blocked since {{ since.strftime('%Y-%m-%d %H:%M') }}">{{ since.strftime('%Y-%m-%d') }}</span>{% elif host.state.is_released(c.mac or '') %}<span class="muted" title="unblocked by hand: automations leave it alone">Released manually</span>{% elif c.offline %}<span class="blocked" title="blocked in UniFi, not by this daemon">UniFi</span>{% endif %}

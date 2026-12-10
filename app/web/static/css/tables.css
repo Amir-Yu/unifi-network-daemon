@@ -1,0 +1,30 @@
+/* Tables */
+/* Every table lives in .table-scroll: wide tables scroll sideways inside their
+   own box instead of pushing the page past the screen. The box also caps its
+   height so the sticky header row stays visible while the rows scroll. */
+.table-scroll { max-width: 100%; overflow: auto; max-height: calc(100vh - 9rem);
+                border: 1px solid var(--line); margin: .4rem 0 1rem; }
+.table-scroll > table { min-width: 44rem; }
+.table-scroll tr:last-child > td { border-bottom: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+thead th { font: var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+           border-bottom-color: var(--line-2); background: var(--bg); position: sticky; top: 0; z-index: 1; }
+tbody tr:hover > td { background: var(--panel); }
+tr.blocked td:first-child { box-shadow: inset 2px 0 var(--bad); }
+tr.offline { opacity: .55; }
+td.actions { white-space: nowrap; text-align: right; width: 1%; }
+td.actions button + button { margin-left: .3rem; }
+th button.sort { background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit;
+                 text-transform: inherit; padding: 0; height: auto; cursor: pointer; }
+th button.sort:hover { color: var(--text); background: none; }
+th.sorted { color: var(--text); }
+.arrow { margin-left: .3rem; font-size: 9px; }
+tr.group-head th { background: var(--bg); padding: 1.1rem .7rem .35rem; border-bottom-color: var(--line-2); }
+.group-toggle { background: none; border: 0; padding: 0; height: auto; color: var(--text); font: 600 13px var(--sans); }
+.group-toggle:hover { background: none; }
+.caret { display: inline-block; width: .9rem; color: var(--muted); }
+.count { color: var(--muted); font: 400 12px var(--mono); margin-left: .4rem; }
+table.spec th { color: var(--muted); width: 6rem; vertical-align: top; font: 12px var(--mono); }
+table.log { font-size: 13px; }
+table.log td:first-child { font-family: var(--mono); font-size: 12px; color: var(--text-2); white-space: nowrap; }

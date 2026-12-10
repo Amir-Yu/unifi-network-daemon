@@ -1,0 +1,18 @@
+/* The one place for the look: every other stylesheet uses only these.
+   Warm graphite and hairlines; colour only ever means state (ok/warn/bad).
+   Square corners, no shadows, no gradients. */
+:root {
+  color-scheme: dark;
+  /* surfaces, darkest to lightest */
+  --sunk: #0f0f0e; --bg: #141413; --panel: #1a1a18; --raised: #22211e;
+  --line: #2b2a26; --line-2: #3d3b35;
+  /* text */
+  --text: #e8e5dd; --text-2: #b3afa4; --muted: #858175;
+  /* state */
+  --ok: #7cbf6b; --warn: #e0a33a; --bad: #e0634c; --link: #9cbfcc;
+  /* type */
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-label: 500 10.5px var(--mono);  /* uppercase equipment labels */
+  --radius: 2px;
+}

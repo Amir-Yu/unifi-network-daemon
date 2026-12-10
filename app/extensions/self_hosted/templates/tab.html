@@ -1,0 +1,45 @@
+<div class="ext-tab" id="ext-self-hosted">
+  {% from "macros/fields.html" import render_fields %}
+  <h3>Settings</h3>
+  {{ render_fields(ext, values) }}
+
+  <h3>Services <span class="muted">{{ unknown }} unidentified</span></h3>
+  {% if not web_ports_on %}
+    <p class="muted">Self-Hosted needs Web Ports: turn it on in Settings so open ports can be found.</p>
+  {% elif not groups %}
+    <p class="muted">No web services found yet. Probes run in the background; this fills in within a minute or two.</p>
+  {% else %}
+    <div class="table-scroll">
+    <table class="services">
+      <thead><tr><th>Service</th><th>Confidence</th><th>Why</th><th>Address</th><th>Device</th></tr></thead>
+      {% for g in groups %}
+        <tbody>
+          <tr class="group-head"><th colspan="5">{{ g.name }} <span class="count">{{ g.rows|length }}</span></th></tr>
+          {% for r in g.rows %}
+            {% set s = r.s %}
+            <tr>
+              <td class="svc-name">
+                <span class="name-view">{{ s.name }}{% if s.version %} <span class="muted">{{ s.version }}</span>{% endif %}
+                  {% if s.raw_title and s.name == "n/a" %}<span class="muted" title="Page title">“{{ s.raw_title }}”</span>{% endif %}
+                  <button type="button" class="rename" title="Name this service" onclick="renameOpen(this)">✎</button></span>
+                <form class="rename-form" hidden hx-post="/x/self-hosted/cmd/label" hx-swap="none">
+                  <input type="hidden" name="{{ 'mac' if r.is_mac else 'ip' }}" value="{{ r.key }}">
+                  <input type="hidden" name="port" value="{{ s.port }}">
+                  <input type="text" name="label" value="{{ s.label or '' }}" maxlength="64" placeholder="name this service" aria-label="Label for {{ r.key }} port {{ s.port }}">
+                  <button type="submit">Save</button>
+                  <button type="button" onclick="renameClose(this)">Cancel</button>
+                  <span class="rename-error" role="alert"></span>
+                </form>
+              </td>
+              <td><span class="chip conf-{{ s.confidence }}">{{ s.confidence }}</span></td>
+              <td class="muted">{{ s.why }}{% if s.conflict %} ({{ s.conflict }}){% endif %}</td>
+              <td><a class="ip-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ r.c.ip }}:{{ s.port }}</a></td>
+              <td>{{ r.c.name or r.c.hostname or r.c.mac }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% endfor %}
+    </table>
+    </div>
+  {% endif %}
+</div>

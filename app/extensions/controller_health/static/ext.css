@@ -1,0 +1,30 @@
+/* Controller Health tab */
+.verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; padding: .9rem 1.1rem;
+           margin-bottom: 1.2rem; background: var(--panel); border-left: 4px solid var(--muted); }
+.v-level { font: 600 15px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.v-reason { color: var(--text-2); }
+.verdict-healthy { border-left-color: var(--ok); } .verdict-healthy .v-level { color: var(--ok); }
+.verdict-strained { border-left-color: var(--warn); } .verdict-strained .v-level { color: var(--warn); }
+.verdict-unhealthy { border-left-color: var(--bad); } .verdict-unhealthy .v-level { color: var(--bad); }
+
+/* Spec-sheet grid: cells share hairlines instead of floating as cards */
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+           border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.metric { display: flex; flex-direction: column; gap: .25rem; padding: .7rem .9rem;
+          border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.m-label { font: var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.m-value { font: 500 19px var(--mono); color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-note { font-size: 12px; color: var(--muted); }
+.meter { height: 3px; background: var(--line-2); margin-top: .2rem; }
+.meter i { display: block; height: 3px; background: var(--text-2); }
+.meter.warn i { background: var(--warn); } .meter.bad i { background: var(--bad); }
+.health-stale { margin-top: .5rem; }
+
+.sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem; }
+.spark { margin: 0; color: var(--link); }
+.spark figcaption { font: var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+.spark svg { display: block; width: 100%; height: 56px; border-bottom: 1px solid var(--line); }
+.subsystems { max-width: 30rem; }
+.subsystems td[class^="status-"] { font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--warn); }
+.subsystems td.status-ok { color: var(--ok); }
+.metric.wide { grid-column: span 2; }

@@ -1,0 +1,6 @@
+/* Activity */
+.verb-connected { color: var(--ok); }
+.verb-disconnected { color: var(--muted); }
+.verb-block, .verb-block_failed, .verb-would_block, .verb-expire_unblock_failed { color: var(--bad); }
+.verb-unblock, .verb-would_unblock, .verb-expire_unblock { color: var(--link); }
+td.muted-cell { color: var(--muted); }

@@ -1,0 +1,14 @@
+/* Self-Hosted: services table fits the screen; long cells wrap or truncate */
+table.services { table-layout: auto; }
+table.services td { white-space: normal; overflow-wrap: anywhere; }
+table.services td:nth-child(4) { white-space: nowrap; }
+.svc-name { font-weight: 500; }
+.conf-certain { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--bg)); }
+.conf-guess { color: var(--warn); }
+/* the label editor stays hidden until the pencil is clicked */
+table.services .rename { height: auto; border: 0; padding: 0 .25rem; color: var(--muted); }
+table.services .rename:hover { color: var(--text); background: none; }
+table.services .rename-form[hidden], table.services .name-view[hidden] { display: none; }
+table.services .rename-form { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+table.services .rename-form input[type=text] { width: 11rem; max-width: 100%; }
+@media (max-width: 900px) { table.services th:nth-child(3), table.services td:nth-child(3) { display: none; } }

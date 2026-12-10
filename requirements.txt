@@ -1,0 +1,8 @@
+# Runtime only; tests live in requirements-dev.txt. Compatible-release pins
+# (tested versions) so a rebuild cannot jump a major version unnoticed.
+requests~=2.34
+PyYAML~=6.0
+fastapi~=0.166
+uvicorn[standard]~=0.56
+jinja2~=3.1
+python-multipart~=0.0.34

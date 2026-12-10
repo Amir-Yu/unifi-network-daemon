@@ -1,0 +1,23 @@
+{# One rule's spec and its own log. Context: r (a row from view.build_row). #}
+{% from "macros/log.html" import log_table %}
+<div class="rule-detail-body">
+  <div class="table-scroll">
+  <table class="spec">
+    <tr><th>match</th><td>
+      {% for k, v in r.spec.match.items() %}{{ k }} = {{ v }}<br>{% endfor %}
+      {% if not r.spec.match %}<span class="muted">any</span>{% endif %}
+    </td></tr>
+    {% if r.spec.when %}
+      <tr><th>when</th><td>{{ r.schedule }}</td></tr>
+    {% endif %}
+    <tr><th>do</th><td>{{ r.spec.do }}</td></tr>
+    {% if r.spec.else %}<tr><th>else</th><td>{{ r.spec.else }}</td></tr>{% endif %}
+    <tr><th>notify</th><td>{{ 'yes' if r.spec.notify else 'no' }}</td></tr>
+  </table>
+  </div>
+  {% if r.log %}
+    {{ log_table(r.log) }}
+  {% else %}
+    <p class="muted">No log entries for this rule yet.</p>
+  {% endif %}
+</div>

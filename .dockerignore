@@ -1,0 +1,14 @@
+.env
+.venv/
+.git/
+.pytest_cache/
+.vscode/
+.claude/
+__pycache__/
+*.pyc
+*.pyo
+tests/
+docs/
+data/
+state.json
+README.md

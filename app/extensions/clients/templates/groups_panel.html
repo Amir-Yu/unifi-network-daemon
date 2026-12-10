@@ -1,0 +1,43 @@
+{# Collapsible Groups panel: rule list (move/delete), add form, suggestion chips. #}
+<details class="groups-panel" id="clients-groups">
+  <summary>Groups ({{ rules|length }})</summary>
+  {% if rules %}
+    <ol class="group-rules">
+      {% for r in rules %}
+        <li>
+          <strong>{{ r.name }}</strong>
+          <span class="muted">
+            {% if r.prefixes %}starts with {{ r.prefixes|join(", ") }}{% endif %}
+            {% if r.prefixes and r.vendors %}; {% endif %}
+            {% if r.vendors %}vendor {{ r.vendors|join(", ") }}{% endif %}
+          </span>
+          <button type="button" aria-label="Move {{ r.name }} up" hx-post="/x/clients/cmd/group_move" hx-swap="none"
+                  hx-vals='{{ {"name": r.name, "to": loop.index0 - 1}|tojson }}'{{ ' disabled' if loop.first }}>↑</button>
+          <button type="button" aria-label="Move {{ r.name }} down" hx-post="/x/clients/cmd/group_move" hx-swap="none"
+                  hx-vals='{{ {"name": r.name, "to": loop.index0 + 1}|tojson }}'{{ ' disabled' if loop.last }}>↓</button>
+          <button type="button" hx-post="/x/clients/cmd/group_delete" hx-swap="none"
+                  hx-vals='{{ {"name": r.name}|tojson }}' hx-confirm="Delete group {{ r.name }}?">Delete</button>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="muted">No groups yet. Add one below, then choose "Group rules" in Group by.</p>
+  {% endif %}
+  <form class="group-add" hx-post="/x/clients/cmd/group_add" hx-swap="none" hx-target="find .group-error"
+        hx-headers='{"X-Inline-Error": "1"}'>
+    <input name="name" placeholder="Group name" aria-label="Group name" required>
+    <input name="prefixes" placeholder="Name starts with (comma separated)" aria-label="Prefixes">
+    <input name="vendors" placeholder="Vendor contains (comma separated)" aria-label="Vendors">
+    <button type="submit">Add group</button>
+    <div class="group-error" role="alert"></div>
+  </form>
+  {% if suggestions %}
+    <div class="suggestions">
+      <span class="muted">Suggestions:</span>
+      {% for s in suggestions %}
+        <button type="button" class="chip" hx-post="/x/clients/cmd/group_add" hx-swap="none"
+                hx-vals='{{ {"name": s.name, "prefixes": [s.prefix]}|tojson }}'>＋ {{ s.prefix }} ({{ s.count }})</button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</details>

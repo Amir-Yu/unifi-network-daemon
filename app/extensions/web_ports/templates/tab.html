@@ -1,0 +1,25 @@
+<div class="ext-tab" id="ext-web-ports">
+  {% from "macros/fields.html" import render_fields %}
+  <h3>Scan</h3>
+  {{ render_fields(ext, values) }}
+
+  <h3>Devices with web UIs <span class="muted">{{ found|length }} found</span></h3>
+  {% if found %}
+    <div class="table-scroll">
+    <table class="log">
+      <thead><tr><th>device</th><th>ip</th><th>services</th></tr></thead>
+      <tbody>
+      {% for f in found %}
+        <tr>
+          <td>{{ f.c.name or f.c.hostname or f.c.mac }}</td>
+          <td class="ip">{{ f.c.ip }}</td>
+          <td>{% for s in f.services %}<a class="svc" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.scheme }}{{ '' if s.port in (80, 443) else ':' ~ s.port }}</a> {% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="muted">Nothing found yet. Probes run in the background; this fills in within a minute.</p>
+  {% endif %}
+</div>

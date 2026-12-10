@@ -1,0 +1,33 @@
+<div class="ext-tab" id="ext-iphone-guard">
+  {% from "macros/fields.html" import render_fields %}
+  {% from "macros/log.html" import log_table %}
+  <h3>Settings</h3>
+  {{ render_fields(ext, values) }}
+
+  {% if watched %}
+    <h3>Watched devices</h3>
+    <div class="table-scroll">
+    <table class="presence">
+      <thead><tr><th>device</th><th>mac</th><th>status</th></tr></thead>
+      <tbody>
+        {% for d in watched %}
+          <tr>
+            <td>{{ d.name }}</td>
+            <td class="mac">{{ d.mac }}</td>
+            <td class="{{ 'online' if d.online else 'offline' }}">
+              {{ 'online' if d.online else 'offline' }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}
+
+  <h3>Log</h3>
+  {% if log %}
+    {{ log_table(log) }}
+  {% else %}
+    <p class="muted">No log entries yet.</p>
+  {% endif %}
+</div>

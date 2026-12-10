@@ -1,0 +1,21 @@
+{# A spec-sheet grid of the latest gateway sample; CPU and memory get a meter.
+   Memory turns amber at 85% and red at 95%, matching verdict.py. #}
+{% macro pct(v) %}{{ '%g%%'|format(v) if v is not none else '—' }}{% endmacro %}
+{% macro meter(v, warn, bad) %}{% if v is not none %}<span class="meter{{ ' bad' if v >= bad else ' warn' if v >= warn }}"><i style="width: {{ [v, 100]|min }}%"></i></span>{% endif %}{% endmacro %}
+{% set cpu = sample.cpu_pct if sample else none %}
+{% set mem = sample.mem_pct if sample else none %}
+<div class="metrics">
+  <div class="metric"><span class="m-label">CPU</span><span class="m-value">{{ pct(cpu) }}</span>{{ meter(cpu, 90, 101) }}</div>
+  <div class="metric"><span class="m-label">Memory</span><span class="m-value">{{ pct(mem) }}</span>{{ meter(mem, 85, 95) }}</div>
+  <div class="metric wide"><span class="m-label">Load 1 / 5 / 15</span>
+    <span class="m-value">{% for k in ('load1', 'load5', 'load15') %}{{ '%g'|format(sample[k]) if sample and sample[k] is not none else '—' }}{{ ' / ' if not loop.last }}{% endfor %}</span></div>
+  <div class="metric"><span class="m-label">Uptime</span><span class="m-value">{{ uptime }}</span></div>
+  <div class="metric"><span class="m-label">Fetch time</span><span class="m-value">{{ fetch_last }}</span>
+    <span class="m-note">p95 last hour {{ fetch_p95 }}</span></div>
+  <div class="metric"><span class="m-label">Fetch failures</span><span class="m-value">{{ failures }}</span>
+    <span class="m-note">{{ failures }} of last {{ fetches }}</span></div>
+</div>
+{% if sample_note %}<p class="muted health-stale">{{ sample_note }}</p>{% endif %}
+{% if sample is none %}
+  <p class="muted">No gateway sample yet: the first poll runs in the background a minute after start.</p>
+{% endif %}

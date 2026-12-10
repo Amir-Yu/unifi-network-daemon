@@ -1,0 +1,9 @@
+<div class="ext-tab" id="ext-controller-health">
+  {% from "macros/fields.html" import render_fields %}
+  {% include "controller-health/verdict.html" %}
+  {% include "controller-health/metrics.html" %}
+  {% include "controller-health/trends.html" %}
+  {% include "controller-health/subsystems.html" %}
+  <h3>Settings</h3>
+  {{ render_fields(ext, values) }}
+</div>

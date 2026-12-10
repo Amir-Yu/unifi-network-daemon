@@ -1,0 +1,49 @@
+<div class="settings">
+  <h3>Extensions</h3>
+  <div class="table-scroll">
+  <table class="extensions">
+    <thead><tr><th>On</th><th>Name</th><th></th><th>About</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for e in extensions %}
+      <tr>
+        <td>
+          {% if e.core %}
+            <input type="checkbox" checked disabled>
+          {% else %}
+            <input type="checkbox"{{ ' checked' if e.id in enabled_ids }}
+                   hx-put="/ext/{{ e.id }}/enabled" hx-trigger="change" hx-swap="none"
+                   hx-vals='js:{enabled: event.target.checked}'>
+          {% endif %}
+        </td>
+        <td>{{ e.name }}</td>
+        <td>{% if e.core %}<span class="muted">core</span>{% endif %}</td>
+        <td class="muted">{{ e.description }}</td>
+        <td>{{ e.status_line(host) if e.id in enabled_ids else '' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Engine</h3>
+  <div class="engine-status">
+    <span class="badge {{ 'on' if status.running else 'off' }}">
+      {{ 'Running' if status.running else 'Stopped' }}
+    </span>
+    {% if status.interval %}<span class="muted">every {{ status.interval }}s</span>{% endif %}
+    <span class="badge {{ 'dry' if host.dry_run else 'live' }}">{{ 'DRY RUN' if host.dry_run else 'LIVE' }}</span>
+  </div>
+  <div class="engine-controls">
+    <button hx-post="/api/engine/start" hx-swap="none">Start</button>
+    <button hx-post="/api/engine/stop" hx-swap="none">Stop</button>
+    <button hx-post="/api/engine/restart" hx-swap="none">Restart</button>
+  </div>
+
+  <h3>Controller</h3>
+  <p>
+    Last successful fetch:
+    {{ ctl.fetched_at.strftime('%Y-%m-%d %H:%M:%S') if ctl.fetched_at else 'never' }}
+    <span class="muted">&middot; consecutive failures: {{ ctl.failures }}</span>
+    {% if ctl.failures %}<span class="badge off">retry in {{ retry_in }}</span>{% endif %}
+  </p>
+</div>

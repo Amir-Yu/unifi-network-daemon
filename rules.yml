@@ -1,0 +1,12 @@
+# Declarative rules. Each: match (AND'd) + optional when + do + optional else + notify.
+# Run by the Rules extension. The iPhone guard is its own extension
+# (app/extensions/iphone_guard/), not listed here.
+rules:
+  - name: example-kids-curfew
+    match:
+      mac: "aa:bb:cc:dd:ee:ff"
+    when:
+      time_between: ["22:00", "07:00"]
+    do: block
+    else: unblock
+    notify: true

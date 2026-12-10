@@ -1,0 +1,15 @@
+{# Log entries as a table with human verbs; the raw verb stays in the tooltip. #}
+{% macro log_table(entries) %}
+<div class="table-scroll">
+<table class="log">
+  <thead><tr><th>Time</th><th>What</th><th>MAC</th><th>Message</th></tr></thead>
+  <tbody>
+  {% for e in entries|reverse %}
+    <tr><td>{{ e.ts or '' }}</td>
+        <td title="{{ e.verb }}">{{ verb_label(e.verb, ext_name(e.ext)) }}</td>
+        <td class="mac">{{ e.mac or '' }}</td><td>{{ e.message or '' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
