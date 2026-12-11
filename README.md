@@ -1,5 +1,7 @@
 # UniFi Rule Engine Daemon
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/R5W72C4HNU)
+
 A headless daemon + web dashboard that enforces declarative network rules on a
 UniFi controller. A background runner polls the UniFi Network API for connected
 clients, each enabled **extension** evaluates them on every tick, and the engine
