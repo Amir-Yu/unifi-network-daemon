@@ -2,6 +2,8 @@
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/R5W72C4HNU)
 
+If this project keeps your network a little calmer, you can [buy me a coffee on Ko-fi](https://ko-fi.com/R5W72C4HNU). Thank you! ☕
+
 A headless daemon + web dashboard that enforces declarative network rules on a
 UniFi controller. A background runner polls the UniFi Network API for connected
 clients, each enabled **extension** evaluates them on every tick, and the engine
@@ -11,6 +13,28 @@ lets you run manual actions.
 
 Primary use case: a network-level guard that blocks unknown iPhones unless they
 are on an allow-list, plus time-windowed rules (e.g. kids' curfew).
+
+---
+
+## Screenshots
+
+All screenshots use made-up devices (see [Try it without a controller](#try-it-without-a-controller)).
+
+**Clients**: every device with its name, IP, MAC, web services, network and traffic.
+
+![Clients tab](docs/screenshots/clients.png)
+
+**Blocked**: what UniFi has blocked, with one-click unblock and automatic expiry of randomized-MAC blocks.
+
+![Blocked tab](docs/screenshots/blocked.png)
+
+**Self-Hosted**: names the service behind each LAN IP by fingerprinting it.
+
+![Self-Hosted tab](docs/screenshots/self-hosted.png)
+
+**Controller Health**: whether the UniFi controller is coping, with trends.
+
+![Controller Health tab](docs/screenshots/controller-health.png)
 
 ---
 
@@ -154,6 +178,18 @@ Rules of the road: no controller reads from the web layer (use `host.snapshot`
 and `host.remote_blocked`); MACs are lowercase everywhere; every
 `app/**/*.py` and `app/**/*.html` stays within 300 lines
 (`tests/test_file_sizes.py`).
+
+---
+
+## Try it without a controller
+
+`scripts/demo.py` runs the real dashboard on invented devices. Nothing is sent to a
+controller or scanned on your network.
+
+```bash
+pip install -r requirements.txt
+python scripts/demo.py          # http://127.0.0.1:8000, any username, password: demo-password-123
+```
 
 ---
 
