@@ -106,6 +106,7 @@ UniFi Controller ◀──▶ UnifiClient
 | `web-ports` | Web Ports | no | Probes LAN devices for web UIs and links them from Clients. Optional extended scan (~60 more ports) for self-hosted apps. |
 | `self-hosted` | Self-Hosted | no | Names the service behind each LAN IP (Jellyfin, Grafana…) by fingerprinting it; groups by host via the Clients group rules; lets you label unknowns. Needs Web Ports. |
 | `controller-health` | Controller Health | no | Polls `stat/device` and `stat/health` (every 5 min, minimum 2); verdict, sparklines, optional notification. History is in memory only. |
+| `uptime-kuma` | Uptime Kuma | no | Polls your Kuma instance's Prometheus `/metrics` in the background (default every 60 s, minimum 15); shows every monitor, down first. Needs `UPTIME_KUMA_URL` and `UPTIME_KUMA_API_KEY` in `.env`; read-only. |
 
 ### The Extension contract
 
@@ -173,6 +174,194 @@ from app.extensions.my_ext.extension import MyExtension
 def make(deps):
     return MyExtension()
 ```
+
+### Widget components
+
+"Widgets" are the pieces an extension can plug into the dashboard. Each is
+one member from the contract above; an extension can use any mix of them,
+and the host renders them with no route or layout code on your side.
+
+#### Tab
+
+A full page in the tab bar (`tab_template` + `tab_context`). Jinja
+template, with the context you return. Example: Controller Health's
+verdict, metrics and sparklines.
+
+```python
+tab_template = "my-ext/tab.html"
+def tab_context(self, host, args): return {"rows": ...}
+```
+
+- **Pros:** Full freedom: any Jinja/HTML layout, tables, charts, forms.
+- **Cons:** Heaviest option: you own the template, the 300-line limit applies, and it only shows when the user opens the tab.
+
+#### Pinned tab
+
+A tab-bar shortcut to one item inside a tab, addressed as `<id>/<key>`
+(`pin_label`). The label is what appears in the bar; return `None` to
+skip. Example: pinning a single rule from Rules.
+
+- **Pros:** Quick one-click access to a single item; no new template needed.
+- **Cons:** Needs a tab that understands the key; label only, nothing else is shown.
+
+#### Clients column
+
+An extra cell on every Clients row (`client_columns` returning
+`Column(key, label, template, sort_key)`). The template is rendered with
+`c` (the row) and `host`; `sort_key` makes the header sortable. Pair it
+with `annotate` to feed the template data computed by your extension.
+Example: Web Ports' "Web" column.
+
+- **Pros:** Data sits next to each device; sortable; reuses the Clients table.
+- **Cons:** Adds width to a table that is already crowded; rendered per row, so keep templates cheap (no controller calls).
+
+#### Row action
+
+A button on a Clients row (`row_actions` returning
+`RowAction(label, command, confirm)`). Clicking it posts to
+`/x/{ext}/cmd/{command}`, which lands in your `handle`. Set `confirm` to
+ask first. Example: Blocked's release, Clients' rename/kick/block.
+
+- **Pros:** One click from the device; `confirm` guards destructive ones.
+- **Cons:** Fixed button label, no custom input form; every action needs a `handle` command.
+
+#### Badge
+
+A short chip next to a client (`badges` returning strings). Use it for
+state, not actions. Example: iPhone Guard's status chips.
+
+- **Pros:** Zero template work, just return strings.
+- **Cons:** Plain text chips only: no links, colors or sorting; cannot be clicked.
+
+#### Settings field
+
+A typed control on the Settings tab, declared as
+`Field(key, type, label, help, default, min)`:
+
+| `type` | Control | Stored as |
+|--------|---------|-----------|
+| `text` | text input | string |
+| `number` | number input (`min` enforced) | int or float |
+| `bool` | toggle | boolean |
+| `choice` | dropdown (`choices=((value, label), ...)`) | one of the values |
+| `mac_list` | list of MACs, comma or whitespace separated | lowercase MAC list |
+
+Values are validated server-side (`Field.coerce`), saved in `state.json`
+under `extensions.<id>`, and read with `self.setting(state, key)`.
+
+- **Pros:** Validation, storage and UI come free; no template needed.
+- **Cons:** Only the five field types; no grouping, conditional fields or custom layout.
+
+#### Status line
+
+One line of live text in the extension's Settings row (`status_line`),
+e.g. "watching 3 devices".
+
+- **Pros:** Cheap, always-visible health hint.
+- **Cons:** One short line of text; not a place for detail or history.
+
+#### Command endpoint
+
+Not visible by itself, but behind every action and button: `handle(host,
+command, payload)` answers `POST /x/{ext}/cmd/{command}`. Raise
+`UnknownCommand` for anything you do not handle.
+
+- **Pros:** One generic route serves every extension; no route code.
+- **Cons:** JSON in, JSON out only; you validate `payload` yourself.
+
+Non-widget hooks (`tick`, `watches`, `on_step`) run in the engine and
+render nothing. Per-extension CSS goes in `static/ext.css`.
+
+### External widgets
+
+An external widget shows something that lives outside this daemon (another
+service, a metrics endpoint, a notification channel). The dashboard's
+Content-Security-Policy is `default-src 'self'` (`app/web/security.py`) and
+the browser never talks to anything but this server, so **every external
+widget is fetched server-side by an extension and rendered from the cached
+result**. The page never loads third-party JS, CSS, images or iframes.
+
+| Type | How it gets in | In this repo | Fits (not built) |
+|------|----------------|--------------|------------------|
+| Polled metrics endpoint | Background poll of a Prometheus `/metrics` page | `uptime-kuma` | Pi-hole, Grafana Agent, node_exporter |
+| Polled JSON API | Background poll of a REST API | `controller-health` (UniFi `stat/health`) | Home Assistant, Proxmox, Portainer |
+| LAN service probe | Probe the clients' IPs and ports, fingerprint the answer | `web-ports`, `self-hosted` | Any web UI on your LAN |
+| Link-out | A link to the service's own UI from a Clients row | `web-ports` (Web column) | Any service with a UI |
+| Outbound notification | Push a message from a hook | `controller-health` via the engine's `Notifier` | Any chat or push channel |
+| Embedded iframe or script | The browser loads it directly | none, blocked by the CSP | Grafana panels, status pages |
+
+#### Polled metrics endpoint
+
+Pattern (see `app/extensions/uptime_kuma/`): `on_step` calls a monitor's
+`poll_if_due(interval)`; the monitor runs one fetch at a time on a daemon
+thread; the tab reads the last result via `snapshot()` and never calls the
+service. Config comes from env vars (`UPTIME_KUMA_URL`,
+`UPTIME_KUMA_API_KEY`, `UPTIME_KUMA_VERIFY_TLS`); without them the tab shows
+"Not configured". The poll interval is a `number` setting with a minimum.
+
+- **Pros:** the tab is instant and cannot hang on a slow service; one
+  failed poll keeps showing the last good data; read-only, so low risk.
+- **Cons:** data is as old as the interval; you write a parser per format
+  (`metrics.py`); the API key sits in `.env`.
+
+#### Polled JSON API
+
+Same pattern and same files layout; only the fetch and parse differ.
+`controller-health` is the reference, with history kept in memory.
+
+- **Pros:** structured data, no text parsing; easy to chart with the
+  verdict, metric grid and sparkline templates.
+- **Cons:** each API has its own auth and pagination; history is lost on
+  restart unless you persist it; mind the controller-side limits when the
+  API is the UniFi controller itself.
+
+#### LAN service probe
+
+`web-ports` finds web UIs by connecting to ports; `self-hosted` names the
+service from its response using `signatures.yml`. No credentials needed.
+
+- **Pros:** zero config, finds things you forgot you ran; add a service by
+  adding a signature.
+- **Cons:** guesses can be wrong (shown as a `guess` chip); scanning more
+  ports is slower and noisier; says nothing about the service's health.
+
+#### Link-out
+
+The cheapest widget: the Clients row links to the service's own page.
+
+- **Pros:** nothing to poll, parse or secure; always current.
+- **Cons:** you leave the dashboard; no status shown.
+
+#### Outbound notification
+
+Controller Health notifies when the verdict turns Unhealthy
+(`notify_on_unhealthy`). Any extension can return a `notify` action from
+`tick`, or call the notifier from a hook.
+
+- **Pros:** you hear about problems without watching the dashboard.
+- **Cons:** needs the notifier configured; a flapping source means noise
+  unless you notify only on state changes, as Controller Health does.
+
+#### Embedded iframe or script (not supported today)
+
+Grafana panels, hosted status pages and vendor JS widgets load straight in
+the browser, which the CSP forbids (`default-src 'self'`, `connect-src
+'self'`, `img-src 'self' data:`). Allowing one means adding that single
+origin to `frame-src` (or the relevant directive) in `security.py`, and the
+widget must permit being framed.
+
+- **Pros:** the richest display with no code on our side.
+- **Cons:** weakens the CSP for everyone; the service must be reachable
+  from the viewer's browser, not just the daemon; its own login, mixed
+  content over plain HTTP, and no tests or caching here. Prefer polling the
+  data and drawing it with the built-in widgets.
+
+#### Adding one
+
+1. Copy `app/extensions/uptime_kuma/` (monitor, fetch, extension, template).
+2. Read config in `make(deps)` from `deps["env"]`; return an unconfigured
+   extension instead of failing when it is missing.
+3. Add the env vars to `.env.example` and a row to the Extensions table.
 
 Rules of the road: no controller reads from the web layer (use `host.snapshot`
 and `host.remote_blocked`); MACs are lowercase everywhere; every
