@@ -34,6 +34,16 @@ def password_problem(pw: str | None) -> str | None:
     return None
 
 
+def announce_login() -> None:
+    """Remind, at startup, where the dashboard password lives. The password
+    itself is never logged: logs get shipped, pasted and kept."""
+    print(
+        "[INFO] Dashboard login: any username, password = UI_PASSWORD from the "
+        ".env file this container was started with (not printed here).",
+        flush=True,
+    )
+
+
 def _recent_failures(ip: str) -> deque:
     q = _failures[ip]
     cutoff = _clock() - FAILURE_WINDOW

@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.web import api_compat, routes_ext, routes_ui, security
-from app.web.auth import password_problem, require_auth
+from app.web.auth import announce_login, password_problem, require_auth
 from app.web.templating import make_templates, mount_extension_css
 
 
@@ -54,6 +54,7 @@ def _build_module_app():
     problem = password_problem(os.getenv("UI_PASSWORD"))
     if problem:
         raise SystemExit(f"[CRITICAL] {problem}. Refusing to start.")
+    announce_login()
     interval = int(os.getenv("CHECK_INTERVAL", "60"))
     return create_app(build_host(os.environ), autostart=True, interval=interval)
 

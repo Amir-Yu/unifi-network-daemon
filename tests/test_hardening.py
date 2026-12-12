@@ -40,3 +40,12 @@ def test_pins_are_capped(tmp_path):
         ui.toggle_pin("rules/one-too-many")
     with pytest.raises(ValueError):
         ui.toggle_pin("x" * 500)
+
+
+def test_startup_log_points_to_the_password_but_never_prints_it(capsys, monkeypatch):
+    from app.web.auth import announce_login
+
+    monkeypatch.setenv("UI_PASSWORD", "pw-123456789012")
+    announce_login()
+    out = capsys.readouterr().out
+    assert "UI_PASSWORD" in out and "pw-123456789012" not in out
