@@ -31,7 +31,6 @@ If this project keeps your network a little calmer, you can [buy me a coffee on 
   service behind each IP (Jellyfin, Grafana…).
 - Controller Health: verdict, trends and an optional notification when the
   controller struggles.
-- Uptime Kuma tab: the state of your monitors, read-only.
 - Activity log with filters, a dry-run mode, and a controller-free demo.
 - Basic-auth dashboard with a locked-down content security policy.
 - Extension system: add a tab, column, button or setting by dropping in a
@@ -139,7 +138,6 @@ UniFi Controller ◀──▶ UnifiClient
 | `web-ports` | Web Ports | no | Probes LAN devices for web UIs and links them from Clients. Optional extended scan (~60 more ports) for self-hosted apps. |
 | `self-hosted` | Self-Hosted | no | Names the service behind each LAN IP (Jellyfin, Grafana…) by fingerprinting it; groups by host via the Clients group rules; lets you label unknowns. Needs Web Ports. |
 | `controller-health` | Controller Health | no | Polls `stat/device` and `stat/health` (every 5 min, minimum 2); verdict, sparklines, optional notification. History is in memory only. |
-| `uptime-kuma` | Uptime Kuma | no | Polls your Kuma instance's Prometheus `/metrics` in the background (default every 60 s, minimum 15); shows every monitor, down first. Needs `UPTIME_KUMA_URL` and `UPTIME_KUMA_API_KEY` in `.env`; read-only. |
 
 ### The Extension contract
 
