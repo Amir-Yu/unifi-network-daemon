@@ -1,0 +1,44 @@
+{% from "macros/table.html" import empty_state %}
+{% from "macros/fields.html" import render_fields %}
+<div class="ext-tab" id="ext-uptime-kuma">
+  {% if not configured %}
+    <div class="verdict verdict-unknown" role="status">
+      <span class="v-level">Not configured</span>
+      <span class="v-reason">Set UPTIME_KUMA_URL and UPTIME_KUMA_API_KEY in .env, then redeploy.</span>
+    </div>
+    <p class="muted">Create the key in Uptime Kuma under Settings → API Keys. It is only used to read /metrics.</p>
+  {% else %}
+    {% set level = 'unhealthy' if counts.down else ('strained' if counts.pending else 'healthy') %}
+    <div class="verdict verdict-{{ level }}" role="status">
+      <span class="v-level">{{ counts.down ~ ' down' if counts.down else 'All up' if monitors else 'No data' }}</span>
+      <span class="v-reason">{{ error if error else ('polled ' ~ polled_at if polled_at else 'first poll pending') }}</span>
+    </div>
+    <div class="metrics">
+      {% for key, label in (('up','Up'),('down','Down'),('pending','Pending'),('maintenance','Maintenance')) %}
+        <div class="metric"><span class="m-label">{{ label }}</span><span class="m-value">{{ counts[key] }}</span></div>
+      {% endfor %}
+    </div>
+    {% if error and monitors %}<p class="muted">Showing the last good reading from {{ polled_at }}.</p>{% endif %}
+    <h3>Monitors</h3>
+    {% if monitors %}
+      <div class="table-scroll">
+      <table class="log kuma">
+        <thead><tr><th>Monitor</th><th>Status</th><th>Response</th><th>Target</th><th>Cert</th></tr></thead>
+        <tbody>
+          {% for m in monitors %}
+            <tr><td>{{ m.name }}</td>
+                <td class="kuma-{{ m.status }}">{{ m.status }}</td>
+                <td>{{ '%g ms'|format(m.response_ms) if m.response_ms is not none else '—' }}</td>
+                <td class="muted">{{ m.target or '—' }}</td>
+                <td>{{ m.cert_days ~ ' d' if m.cert_days is not none else '—' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    {% else %}
+      {{ empty_state("No monitors read yet.") }}
+    {% endif %}
+  {% endif %}
+  <h3>Settings</h3>
+  {{ render_fields(ext, values) }}
+</div>

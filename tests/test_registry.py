@@ -80,6 +80,7 @@ def test_discover_finds_built_in_extensions_in_order(tmp_path):
         ("iphone-guard", 40),
         ("web-ports", 50),
         ("controller-health", 60),
+        ("uptime-kuma", 65),
         ("self-hosted", 70),
     ]
     for ext in reg.all():

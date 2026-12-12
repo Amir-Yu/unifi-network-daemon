@@ -20,6 +20,7 @@ def test_build_engine_defaults_to_dry_run():
         "iphone-guard",
         "web-ports",
         "controller-health",
+        "uptime-kuma",
         "self-hosted",
     ]
 
