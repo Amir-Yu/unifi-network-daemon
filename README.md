@@ -4,6 +4,39 @@
 
 If this project keeps your network a little calmer, you can [buy me a coffee on Ko-fi](https://ko-fi.com/R5W72C4HNU). Thank you! ☕
 
+## Highlights
+
+**Always-on watchdog, on its own hardware**
+
+- Runs stand-alone on a small single-board computer (deployed today on a
+  FriendlyWrt board), so the guard does not borrow power, CPU or uptime
+  from any server. If your home server is down, the watchdog still watches.
+- Light by design: one Python process, no database (state is a small
+  `state.json`), no browser build step, six runtime dependencies. That is
+  what makes a low-power, older Pi a realistic host. Not benchmarked yet.
+- Headless daemon plus a small web dashboard; Docker or plain Python.
+- Planned, not built: use the board's GPIO for sensors (temperature,
+  door contacts), fan control and a status LED, as an extension.
+
+**What it does today**
+
+- Enforces declarative rules on a UniFi controller: block, unblock, kick.
+- iPhone Guard: blocks iPhones that are not on an allow-list.
+- Time-window rules in `rules.yml` (for example a kids' curfew), with
+  sorting, groups and pinnable rules.
+- Clients table: sortable, groupable, rename, kick and block from one click.
+- Blocked devices: who blocked them, auto-expiry for randomized MACs,
+  manual release.
+- Web Ports and Self-Hosted: finds web UIs on your LAN and names the
+  service behind each IP (Jellyfin, Grafana…).
+- Controller Health: verdict, trends and an optional notification when the
+  controller struggles.
+- Uptime Kuma tab: the state of your monitors, read-only.
+- Activity log with filters, a dry-run mode, and a controller-free demo.
+- Basic-auth dashboard with a locked-down content security policy.
+- Extension system: add a tab, column, button or setting by dropping in a
+  folder; no route code.
+
 A headless daemon + web dashboard that enforces declarative network rules on a
 UniFi controller. A background runner polls the UniFi Network API for connected
 clients, each enabled **extension** evaluates them on every tick, and the engine
